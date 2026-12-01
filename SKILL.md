@@ -23,7 +23,7 @@ description: Rookie-paper-writer（论文写作助手）：把本地工作资料
 ```
 rookie-paper-writer/
 ├── SKILL.md                      # 本文件：触发条件、流程、检查清单
-├── README.md / LICENSE           # 仓库说明（MIT）
+├── README.md / LICENSE           # 仓库说明（PolyForm Noncommercial 1.0.0，非商业许可）
 ├── tests/selftest.py             # 自测：python3 tests/selftest.py [--network]
 ├── docs/images/                  # README 示例图
 ├── references/

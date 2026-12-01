@@ -103,6 +103,14 @@ rookie-paper-writer/
 - 生成的是初稿。贡献表述、与 SOTA 对比是否公平、伦理声明、一稿多投政策等，都需要作者本人负责确认。
 - 文献 API（Crossref、arXiv、OpenAlex、DBLP、Semantic Scholar）有访问频率限制；设置环境变量 `PAPER_MAILTO=<你的邮箱>` 可以进入 Crossref/OpenAlex 的 polite pool，访问更稳定。
 
-## License
+## 许可证 / License
 
-[MIT](LICENSE)
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（非商业许可）。
+
+- **可以免费使用**：个人学习、写自己的论文、学术研究，以及高校、科研机构、公益组织等非商业用途。使用、修改和转载都可以，但必须保留 LICENSE 文件和其中的 `Required Notice` 版权声明。
+- **不可以用于商业用途**：包括但不限于付费出售或转售本 Skill 或其修改版、在付费平台或 Skill 市场上架、作为付费服务或产品的一部分提供。
+- **需要商业授权**：请在本仓库提交 [Issue](https://github.com/xiaoyuew819-cmd/Rookie-paper-writer/issues) 联系作者。
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Personal, academic, research and other noncommercial use is free. Any commercial use, including selling, reselling or listing this skill (or modified versions) on paid marketplaces, requires a separate license from the author; please open an issue to ask.
+
+说明：2026 年 12 月 1 日提交 `5a63e25` 和 `b95293a` 时，本项目使用的是 MIT 许可证。从此后的版本起改用上述非商业许可。
