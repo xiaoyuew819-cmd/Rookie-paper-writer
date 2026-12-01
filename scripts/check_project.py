@@ -94,14 +94,41 @@ def kpsewhich(name):
     return bool(r.stdout.strip())
 
 
+MAIN_NAMES = ("main", "graduate", "thesis", "master", "phd", "doctor", "bachelor", "paper", "manuscript")
+
+
+def _input_closure(root, f, seen=None, depth=0):
+    """沿 \\input/\\include 展开（相对工程根目录），返回涉及的文件集合。"""
+    seen = seen if seen is not None else set()
+    if f in seen or depth > 20:
+        return seen
+    seen.add(f)
+    try:
+        u = uncomment(read(f)[0])
+    except Exception:
+        return seen
+    for m in re.finditer(r"\\(?:input|include|subfile)\{([^}#]+)\}", u):
+        n = m.group(1).strip()
+        p = root / (n if n.endswith(".tex") else n + ".tex")
+        if p.exists():
+            _input_closure(root, p, seen, depth + 1)
+    return seen
+
+
 def find_main(root):
+    """主文件 = 含 \\documentclass、且沿 \\input 展开后含 \\begin{document} 的文件。
+    学位论文模板常把 \\begin{document} 放在被 \\input 的 thesis-body.tex 里。"""
     cands = []
     for p in root.rglob("*.tex"):
         t, _ = read(p)
-        t = uncomment(t)
-        if re.search(r"\\documentclass", t) and "\\begin{document}" in t:
-            cands.append(p)
-    return cands
+        if not re.search(r"\\documentclass", uncomment(t)):
+            continue
+        closure = _input_closure(root, p)
+        if any("\\begin{document}" in uncomment(read(f)[0]) for f in closure):
+            cands.append((p, len(closure)))
+    # 优先：根目录 + 常见主文件名；其次：\input 树更大的（真正的论文，而不是大纲、示例）
+    cands.sort(key=lambda c: (c[0].parent != root, c[0].stem.lower() not in MAIN_NAMES, -c[1], c[0].name))
+    return [c[0] for c in cands]
 
 
 def resolve_tex(root, base_dir, name):
@@ -139,7 +166,7 @@ def run_checks(root, engine="auto", anonymous=False):
     if not mains:
         R.add("ERROR", ".", "没有找到含 \\documentclass 与 \\begin{document} 的主文件")
         return R, {}
-    main = next((m for m in mains if m.name == "main.tex" and m.parent == root), mains[0])
+    main = mains[0]
     if len(mains) > 1:
         R.add("WARN", ".", f"多个主文件候选：{[rel(m) for m in mains]}；Overleaf 将以 {rel(main)} 为准时需在 Menu 中设置 Main document，建议删除模板示例文件")
     if main.parent != root:
@@ -344,8 +371,9 @@ def run_checks(root, engine="auto", anonymous=False):
 
     # ---------- 图片 ----------
     gpaths = [""]
-    gm = re.search(r"\\graphicspath\{((?:\{[^}]*\})+)\}", joined)
-    if gm:
+    # \graphicspath 可能写在正文，也可能写在模板的 .cls/.sty/.def 里（学位论文模板常见）
+    style_text = "\n".join(uncomment(read(p)[0]) for p in all_files if p.suffix in (".cls", ".sty", ".def"))
+    for gm in re.finditer(r"\\graphicspath\s*\{((?:\s*\{[^}]*\})+)\s*\}", joined + "\n" + style_text):
         gpaths += re.findall(r"\{([^}]*)\}", gm.group(1))
     exts = GRAPHIC_EXT.get(engine, GRAPHIC_EXT["pdflatex"])
     for f, u in used_text.items():
@@ -436,9 +464,12 @@ def run_checks(root, engine="auto", anonymous=False):
             continue
         for mm in re.finditer(r"(?<!footnotesize )\bTODO\b|\bTBD\b|\bXXX\b|\?\?|Lorem ipsum|Michael Shell|bare_jrnl|bare_conf|Your Name|Firstname Lastname|Author Name", u):
             R.add("WARN", f"{rel(f)}:{line_of(u, mm.start())}", f"残留占位/模板示例文字：{mm.group(0)}")
-        n_p = len(re.findall(r"\\PENDING\{", u))
-        if n_p and f.name != "macros.tex":
-            R.add("INFO", rel(f), f"{n_p} 处 \\PENDING 待补内容（投稿前必须消除）")
+        if "macros" in f.name:
+            continue
+        n_p = len(re.findall(r"\\PENDING\{", u)) + len(re.findall(r"\\todo\{", u)) + len(re.findall(r"\\figph\b", u))
+        n_t = len(re.findall(r"\\tbd\b", u))
+        if n_p or n_t:
+            R.add("INFO", rel(f), f"{n_p} 处待补内容/占位图、{n_t} 个待补表格单元格（\\PENDING/\\todo/\\figph/\\tbd，定稿前必须消除）")
 
     # ---------- 匿名 ----------
     if anonymous:

@@ -28,6 +28,21 @@ An Agent Skill for Claude Code that turns a folder of raw research materials (sl
 | 7 | 去 AI 味扫描 + 润色前后“数字/引用/公式不变”核对 | `deai_lint.py` |
 | 8 | Overleaf 兼容性静态检查（路径大小写、悬空引用、宏包、字符、表格宽度…） | `check_project.py` |
 | 9 | 清理、复检、打包 zip 并回读校验 | `package_overleaf.py` |
+| + | 学位论文：待补清单、篇幅统计、跨章一致性、引文审核工作表 | `thesis_tools.py` |
+
+## 学位论文模式
+
+除了期刊/会议论文，也能写**长篇学位论文**（本科/硕士/博士）。这一模式的做法是从一篇真实的硕士学位论文（约 5.4 万字、6 章）从初稿写到三稿的完整过程中总结出来的：
+
+- **多稿管理**：每一稿新开目录、旧稿只读、改动前留快照；大纲的 md 和 tex 两版同步，并记录每轮调整了什么。
+- **章节—材料映射**：已发表论文改写为研究章，结题报告和 PPT 改写为系统章。方法细节补全、缺什么标什么，不把方案写成已完成。
+- **学校模板**：以学校模板整个仓库为骨架。已收录西北工业大学（nwputhesis）、清华（thuthesis）、上交（SJTUThesis）、中科大（ustcthesis）、北理工（BIThesis）、南大（NJUThesis）；其他学校会自动检索。
+- **占位三件套与待补清单**：`\todo{}`、`\tbd`、`\figph{}`，用 `thesis_tools.py todo-list` 自动列出每处待补的文件和行号。
+- **四层核验**：文献是否真实存在、引用句是否与文献内容一致（`cite-audit`）、对照原始材料的事实核对、跨章一致性（`consistency`：缩写是否先定义后使用、同一指标在各章的数值是否一致、术语变体、图号是否放错章）。
+- **长文协作**：按章并行改写并逐章验收；导师要求删除某块内容时，按功能在全文清理残留。
+- **交付**：Overleaf 包（XeLaTeX，字体随包，UTF-8 文件名），可选盲审版和 Word 版。
+
+详见 [`references/thesis_mode.md`](references/thesis_mode.md)。
 
 ## 三条底线
 
@@ -65,6 +80,8 @@ python3 ~/.claude/skills/rookie-paper-writer/tests/selftest.py
 
 > 根据我的 PPT 和实验数据，按 IEEE TMM 模板写一篇英文论文
 
+> 按西工大模板，把我发表的几篇论文和结题报告整合成硕士学位论文，先给我大纲
+
 构建目录建在资料夹旁边（`<资料夹>_paper_build/`），原始资料只读。交付内容包括 zip 包、事实台账、文献核验报告、去 AI 味报告、工程检查报告和最终检查清单。
 
 ## 目录结构
@@ -72,10 +89,10 @@ python3 ~/.claude/skills/rookie-paper-writer/tests/selftest.py
 ```
 rookie-paper-writer/
 ├── SKILL.md              # Skill 主文件：触发条件、9 步流程、检查清单
-├── references/           # 期刊要点、写作风格、LaTeX 规范、文献规则、AI 词表
-├── scripts/              # 8 个 Python 脚本（见上表）
-├── assets/               # 模板注册表、兜底骨架、latexmkrc、绘图样式
-├── tests/selftest.py     # 自测（离线 15 项 + 联网 2 项）
+├── references/           # 期刊要点、学位论文模式、写作风格、LaTeX 规范、文献规则、AI 词表
+├── scripts/              # 9 个 Python 脚本（见上表，另有 thesis_tools.py 用于学位论文）
+├── assets/               # 模板注册表（期刊/会议/高校）、兜底骨架、占位宏、latexmkrc、绘图样式
+├── tests/selftest.py     # 自测（离线 18 项 + 联网 2 项）
 └── docs/images/          # README 示例图
 ```
 

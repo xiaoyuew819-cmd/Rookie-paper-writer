@@ -1,0 +1,13 @@
+%% 学位论文初稿阶段专用的占位宏（需要 xcolor）。
+%% 定稿前确认全文已无 \todo、\tbd、\figph 后，删除本文件以及主文件中对应的 \input，
+%% 重新编译不报“Undefined control sequence”即说明没有遗漏。
+%%
+%%   \todo{说明}          红色【待补：…】：正文中待补的数字、结论、参数或内容
+%%   \tbd                 红色“待补”：表格中尚无数据的单元格
+%%   \figph[高度]{说明}   红框占位图：尚未绘制或需要作者替换的插图，默认高度 5cm；说明里写清楚这张图要画什么
+
+\providecommand{\todo}[1]{\textcolor{red!75!black}{【待补：#1】}}
+\providecommand{\tbd}{\textcolor{red!75!black}{待补}}
+\providecommand{\figph}[2][5cm]{%
+  \fcolorbox{red!75!black}{white}{%
+    \parbox[c][#1][c]{0.9\linewidth}{\centering\small\color{red!75!black}【图片占位】\par\vspace{0.5em}#2}}}

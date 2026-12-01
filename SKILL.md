@@ -1,6 +1,6 @@
 ---
 name: rookie-paper-writer
-description: Rookie-paper-writer（论文写作助手）：把本地工作资料文件夹（PPT、PDF、Word、Excel/CSV 实验数据、照片与图表）端到端整理成符合目标期刊/会议官方 LaTeX 模板、可直接上传 Overleaf 编译的完整论文 zip 包。流程包括多源资料解析、插图筛选与格式转换、官方模板下载、按期刊结构撰写正文、真实文献检索与 DOI/arXiv 校验、去 AI 味润色、Overleaf 兼容性检查与打包。用户说“把这个文件夹写成论文”“按 IEEE TMM / CVPR / Nature 等模板写一篇论文”“根据我的 PPT 和实验数据生成 LaTeX 论文”“生成能直接传 Overleaf 的论文压缩包”“帮我写投稿稿件”时使用。只做格式转换（tex 转 Word）、只润色一段文字、只查一篇文献时不要用。
+description: Rookie-paper-writer（论文写作助手）：把本地工作资料文件夹（PPT、PDF、Word、Excel/CSV 实验数据、照片与图表）端到端整理成符合目标期刊/会议官方 LaTeX 模板、可直接上传 Overleaf 编译的完整论文 zip 包。流程包括多源资料解析、插图筛选与格式转换、官方模板下载、按期刊结构撰写正文、真实文献检索与 DOI/arXiv 校验、去 AI 味润色、Overleaf 兼容性检查与打包。用户说“把这个文件夹写成论文”“按 IEEE TMM / CVPR / Nature 等模板写一篇论文”“根据我的 PPT 和实验数据生成 LaTeX 论文”“生成能直接传 Overleaf 的论文压缩包”“帮我写投稿稿件”时使用；也用于长篇学位论文：“写毕业论文/学位论文/硕士论文/博士论文”“按学校模板（如西工大 nwputhesis）写论文”“根据大纲写二稿/三稿”“把已发表论文整合成学位论文”。只做格式转换（tex 转 Word）、只润色一段文字、只查一篇文献时不要用。
 ---
 
 # Rookie-paper-writer（论文写作助手）
@@ -12,6 +12,11 @@ description: Rookie-paper-writer（论文写作助手）：把本地工作资料
 1. **数据不编造。** 正文里每个数字、每条实验结论都必须能追溯到资料文件夹里的某个来源（事实台账 `notes/fact_sheet.md` 中的 `[Sxx]` 锚点）。资料里没有的结果，写成 `\PENDING{...}` 占位并在交付报告中列出，绝不补数。
 2. **文献不幻觉。** `.bib` 中每一条都必须由 `scripts/ref_tool.py verify` 判为 `VERIFIED`（Crossref / arXiv / OpenAlex / DBLP 至少一处元数据吻合）。不允许凭记忆写 BibTeX；校验不通过的条目必须删除或替换，同时删除对应 `\cite`。
 3. **交付物面向 Overleaf 编译。** 本 Skill 的终点是 zip 包，**不在本地编译**，由用户上传 Overleaf 自行编译。因此静态检查必须严格：`scripts/check_project.py` 报 0 个 ERROR 才能打包；交付时写明“未经本地编译，已通过静态检查”，不声称“零报错”。
+
+## 两种模式
+
+- **期刊/会议模式**（默认）：按下文九步流程执行。
+- **学位论文模式**：目标是硕士/博士/本科学位论文时，先读 `references/thesis_mode.md`，按九步流程执行，并叠加其中的增量规则：多稿版本管理、章节—材料映射、学校模板整仓作骨架、篇幅预算、占位三件套与待补清单（`scripts/thesis_tools.py todo-list`）、按章并行改写与验收、导师意见的整块删除、**四层核验**（文献存在性、引文一致性 `cite-audit`、事实核对、跨章一致性 `consistency`）、盲审版与 Word 版交付。
 
 ## 目录结构
 
@@ -27,6 +32,7 @@ rookie-paper-writer/
 │   ├── ai_phrases_en.txt         # 英文 AI 高频词/句式黑名单（deai_lint.py 读取）
 │   ├── ai_phrases_zh.txt         # 中文 AI 高频词/句式黑名单
 │   ├── latex_conventions.md      # 图、三线表、公式、符号宏、交叉引用的写法规范
+│   ├── thesis_mode.md            # 学位论文模式：多稿管理、章节映射、学校模板、四层核验、交付
 │   └── citation_policy.md        # 文献检索、筛选、核验、分布的规则
 ├── scripts/
 │   ├── doctor.py                 # 环境自检：Python 依赖、TeX 引擎、转换工具
@@ -36,9 +42,11 @@ rookie-paper-writer/
 │   ├── ref_tool.py               # 文献检索 / 取 BibTeX / 查摘要 / 批量真实性校验
 │   ├── deai_lint.py              # 去 AI 味扫描；guard 子命令核对润色前后数字、引用、公式未被改动
 │   ├── check_project.py          # Overleaf 兼容性静态检查（默认不编译；--compile 可选本地编译）
+│   ├── thesis_tools.py           # 学位论文：待补清单、篇幅统计、跨章一致性、引文审核工作表
 │   └── package_overleaf.py       # 清理、复检、打包 zip 并回读校验
 └── assets/
-    ├── templates.json            # 期刊/会议 → 官方模板来源注册表
+    ├── templates.json            # 期刊/会议/高校学位论文 → 官方模板来源注册表
+    ├── thesis/draft-macros.tex   # 学位论文占位三件套 \todo / \tbd / \figph
     ├── generic_article.tex       # 注册表外期刊的兜底骨架（英文）
     ├── generic_ctex.tex          # 中文论文兜底骨架（ctexart + XeLaTeX）
     ├── latexmkrc.xelatex         # 让 Overleaf 用 XeLaTeX 编译的配置

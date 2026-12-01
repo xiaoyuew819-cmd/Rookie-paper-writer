@@ -423,6 +423,71 @@ def t_extract_regress(tmp):
     assert len(xl) == 3 and xl[2][1] == "32.41", xl
 
 
+def write_thesis(p):
+    body = p / "content"
+    (p / "figures").mkdir(parents=True)
+    body.mkdir(parents=True)
+    noise(300, 200, seed=7).save(p / "figures" / "ch3-framework.png")
+    noise(300, 200, seed=8).save(p / "figures" / "ch4-results.png")
+    (p / "graduate.tex").write_text("\\documentclass{ctexbook}\n\\usepackage{graphicx}\n\\usepackage{xcolor}\n\\graphicspath{{figures/}}\n\\input{content/thesis-body}\n", encoding="utf-8")
+    (p / "content" / "thesis-body.tex").write_text(
+        "\\input{content/draft-macros}\n\\begin{document}\n\\input{content/abstract}\n\\input{content/chapter1}\n\\input{content/chapter3}\n"
+        "\\input{content/chapter4}\n\\bibliographystyle{plain}\n\\bibliography{content/refs}\n\\end{document}\n", encoding="utf-8")
+    shutil.copy(ROOT / "assets" / "thesis" / "draft-macros.tex", p / "content" / "draft-macros.tex")
+    (p / "content" / "abstract.tex").write_text("本文方法的 IDF1 为 81.6\\%。\n", encoding="utf-8")
+    (p / "content" / "chapter1.tex").write_text(
+        "\\chapter{绪论}\\label{chap:ch1}\n多目标跟踪中 IDF1 指标常用于衡量身份保持\\cite{a2020x}。本文用 PCK 评价姿态。\n"
+        "身份追踪是核心问题。\\todo{补充国内文献 2--3 篇}\n", encoding="utf-8")
+    (p / "content" / "chapter3.tex").write_text(
+        "\\chapter{方法}\\label{chap:ch3}\n正确关键点比例（Percentage of Correct Keypoints，PCK）用于评价。\n"
+        "\\begin{figure}[t]\\centering\\includegraphics[width=0.8\\linewidth]{ch4-results}\\caption{结果}\\label{fig:results}\\end{figure}\n"
+        "如图~\\ref{fig:results} 所示，本文方法的 IDF1 为 81.6\\%。\\figph{框架图：三阶段流程}\n", encoding="utf-8")
+    (p / "content" / "chapter4.tex").write_text(
+        "\\chapter{实验}\\label{chap:ch4}\n本文方法的 IDF1 为 82.6\\%，身份跟踪更稳定\\cite{a2020x}。\n"
+        "\\begin{table}[t]\\caption{结果}\\label{tab:ch4-main}\\begin{tabular}{lc}方法 & \\tbd \\\\ 基线 & \\tbd \\\\\\end{tabular}\\end{table}\n"
+        "见表~\\ref{tab:ch4-main}。\n", encoding="utf-8")
+    (p / "content" / "refs.bib").write_text("@article{a2020x,\n  title = {T},\n  author = {A, B},\n  year = {2020}\n}\n", encoding="utf-8")
+
+
+@case("学位论文：主文件识别（\\begin{document} 在被 \\input 的文件里）与待补统计")
+def t_thesis_check(tmp):
+    p = tmp / "thesis"
+    write_thesis(p)
+    out = run("check_project.py", p, check=0).stdout
+    assert "主文件：`graduate.tex`" in out and "xelatex" in out, out[:600]
+    assert "待补表格单元格" in out
+
+
+@case("学位论文：thesis_tools todo-list / stats / consistency / cite-audit")
+def t_thesis_tools(tmp):
+    p = tmp / "thesis"
+    write_thesis(p)
+    run("thesis_tools.py", "todo-list", p, "--out", tmp / "todo.md", check=0)
+    todo = (tmp / "todo.md").read_text(encoding="utf-8")
+    assert "文字待补 1 处，表格待补单元格 2 个，占位图 1 张" in todo, todo[:300]
+    st = run("thesis_tools.py", "stats", p, check=0).stdout
+    assert "chapter4.tex" in st and "正文" in st
+    (tmp / "terms.md").write_text("| 标准写法 | 禁用变体 |\n|---|---|\n| 身份跟踪 | 身份追踪 |\n", encoding="utf-8")
+    cons = run("thesis_tools.py", "consistency", p, "--terms", tmp / "terms.md", "--metrics", "IDF1", check=0).stdout
+    assert "`PCK`：在 content/chapter1.tex" in cons, "未检出缩写先用后定义"
+    assert "81.6" in cons and "82.6" in cons, "未列出前后矛盾的指标值"
+    assert "身份追踪" in cons, "未检出术语变体"
+    assert "ch4-results.png" in cons or "ch4-results" in cons, "未检出插图放错章"
+    ca = run("thesis_tools.py", "cite-audit", p, "--out", tmp / "ca.md", check=0)
+    assert "a2020x（2 处）" in (tmp / "ca.md").read_text(encoding="utf-8")
+
+
+@case("fetch_template：学校名匹配学位论文模板（离线）")
+def t_thesis_resolve(tmp):
+    sys.path.insert(0, str(SCRIPTS))
+    import fetch_template as ft
+    reg = ft.load_registry()
+    for v, k in {"西工大": "thesis-nwpu", "西北工业大学硕士学位论文": "thesis-nwpu", "清华大学": "thesis-thu", "上海交通大学": "thesis-sjtu",
+                 "中科大": "thesis-ustc", "写毕业论文": "thesis-generic", "计算机学报": "chinese-journal"}.items():
+        got = ft.resolve(v, reg)[0][1]
+        assert got == k, f"{v} → {got}（期望 {k}）"
+
+
 @case("ref_tool verify（联网）：真实文献 VERIFIED，伪造文献 NOT_FOUND")
 def t_refs(tmp):
     bib = tmp / "r.bib"
@@ -448,7 +513,8 @@ def main():
     ap.add_argument("--network", action="store_true", help="追加联网测试")
     a = ap.parse_args()
     offline = [t_extract, t_pdf_jpeg, t_convert, t_no_trim, t_inventory, t_check_broken, t_check_good, t_check_cjk, t_deai, t_package, t_resolve,
-               t_reftool_offline, t_check_regress, t_guard_inline, t_extract_regress]
+               t_reftool_offline, t_check_regress, t_guard_inline, t_extract_regress,
+               t_thesis_check, t_thesis_tools, t_thesis_resolve]
     online = [t_refs, t_fetch] if a.network else []
     print(f"rookie-paper-writer selftest（Python {sys.version.split()[0]}）")
     for t in offline + online:

@@ -149,12 +149,28 @@ def analyse(dest, info, year):
     rel = lambda p: str(p.relative_to(dest))
     tex = [p for p in files if p.suffix == ".tex"]
     mains = []
+    texts = {}
     for p in tex:
         try:
-            s = p.read_text(encoding="utf-8", errors="ignore")
+            texts[p] = re.sub(r"(?<!\\)%.*", "", p.read_text(encoding="utf-8", errors="ignore"))
         except Exception:
             continue
-        if "\\documentclass" in s and "\\begin{document}" in s:
+
+    def has_body(p, depth=0):  # 学位论文模板常把 \begin{document} 放在被 \input 的文件里
+        if "\\begin{document}" in texts.get(p, ""):
+            return True
+        if depth > 6:
+            return False
+        for m in re.finditer(r"\\(?:input|include)\{([^}#]+)\}", texts.get(p, "")):
+            n = m.group(1).strip()
+            n = n if n.endswith(".tex") else n + ".tex"
+            for q in (p.parent / n, base / n):
+                if q in texts and has_body(q, depth + 1):
+                    return True
+        return False
+
+    for p in tex:
+        if "\\documentclass" in texts.get(p, "") and has_body(p):
             mains.append(p)
     hints = [h.replace("{year}", str(year or "")).replace("{year2}", str(year or "")[-2:]) for h in info.get("main_hint", [])]
     mains.sort(key=lambda p: (0 if p.name in hints else 1, len(p.parts), p.name))

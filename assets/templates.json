@@ -348,7 +348,6 @@
         "计算机辅助设计与图形学学报",
         "通信学报",
         "电子与信息学报",
-        "中文",
         "chinese journal"
       ],
       "urls": [],
@@ -371,6 +370,156 @@
       "fallback_asset": "generic_article.tex",
       "engine": "pdflatex",
       "in_texlive": true
+    },
+    "thesis-nwpu": {
+      "name": "西北工业大学学位论文（nwputhesis，硕博/本科）",
+      "aliases": [
+        "西北工业大学",
+        "西工大",
+        "nwpu",
+        "npu thesis",
+        "nwputhesis"
+      ],
+      "urls": [
+        "https://github.com/1195343015/nwputhesis/archive/refs/heads/main.zip"
+      ],
+      "official_page": "https://github.com/1195343015/nwputhesis",
+      "main_hint": [
+        "graduate.tex",
+        "bachelor.tex"
+      ],
+      "documentclass": "\\documentclass[degree=master, academic=false, blindreview=false, bibstyle=2025]{nwputhesis}",
+      "license": "GPL-3.0",
+      "notes": "研究生用 graduate.tex（degree=master|phd，academic=true 为学术学位），正文写在 content/thesis/graduate/；blindreview=true 生成盲审版；bibstyle=2025 对应 GB/T 7714-2025；模板会自动检测字体，非 Windows 环境需 fonts/ 目录中的字体文件（注意字体版权，公开仓库不要上传）。",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-thu": {
+      "name": "清华大学学位论文（thuthesis）",
+      "aliases": [
+        "清华大学",
+        "清华",
+        "thuthesis",
+        "tsinghua"
+      ],
+      "urls": [
+        "https://github.com/tuna/thuthesis/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/tuna/thuthesis",
+      "main_hint": [
+        "thuthesis-example.tex"
+      ],
+      "license": "LPPL-1.3c",
+      "notes": "仓库为 dtx 源码：thuthesis.cls 需由 thuthesis.ins 生成（make cls），或改用 CTAN/Overleaf 上已生成的版本。",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-sjtu": {
+      "name": "上海交通大学学位论文（SJTUThesis）",
+      "aliases": [
+        "上海交通大学",
+        "上海交大",
+        "上交",
+        "sjtu",
+        "sjtuthesis"
+      ],
+      "urls": [
+        "https://github.com/sjtug/SJTUThesis/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/sjtug/SJTUThesis",
+      "main_hint": [
+        "main.tex"
+      ],
+      "license": "Apache-2.0",
+      "notes": "",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-ustc": {
+      "name": "中国科学技术大学学位论文（ustcthesis）",
+      "aliases": [
+        "中国科学技术大学",
+        "中科大",
+        "ustc",
+        "ustcthesis"
+      ],
+      "urls": [
+        "https://github.com/ustctug/ustcthesis/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/ustctug/ustcthesis",
+      "main_hint": [
+        "main.tex"
+      ],
+      "license": "LPPL-1.3c",
+      "notes": "",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-bit": {
+      "name": "北京理工大学学位论文（BIThesis）",
+      "aliases": [
+        "北京理工大学",
+        "北理工",
+        "bit",
+        "bithesis"
+      ],
+      "urls": [
+        "https://github.com/BITNP/BIThesis/archive/refs/heads/main.zip"
+      ],
+      "official_page": "https://github.com/BITNP/BIThesis",
+      "main_hint": [
+        "main.tex"
+      ],
+      "license": "LPPL-1.3c",
+      "notes": "仓库内含本科/研究生等多个模板子目录，按 README 选择对应学位的模板。",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-nju": {
+      "name": "南京大学学位论文（NJUThesis）",
+      "aliases": [
+        "南京大学",
+        "南大",
+        "nju",
+        "njuthesis"
+      ],
+      "urls": [
+        "https://github.com/nju-lug/NJUThesis/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/nju-lug/NJUThesis",
+      "main_hint": [
+        "main.tex"
+      ],
+      "license": "LPPL-1.3c",
+      "notes": "以 README 说明的模板目录与生成方式为准。",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
+    },
+    "thesis-generic": {
+      "name": "其他学校学位论文（检索官方/学生社区模板，找不到时用 ctex 兜底）",
+      "aliases": [
+        "学位论文",
+        "毕业论文",
+        "硕士论文",
+        "博士论文",
+        "本科毕业论文",
+        "thesis",
+        "dissertation"
+      ],
+      "urls": [],
+      "official_page": "",
+      "fallback_asset": "generic_ctex.tex",
+      "search_required": true,
+      "notes": "用 WebSearch 查“<学校全称> 研究生学位论文 LaTeX 模板 github”，优先研究生院发布或学校 TeX 用户组维护、近一年有更新的仓库；同时下载学校当年的《学位论文写作指南/撰写规范》核对格式。",
+      "engine": "xelatex",
+      "in_texlive": false,
+      "kind": "thesis"
     }
   }
 }
