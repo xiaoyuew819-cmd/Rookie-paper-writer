@@ -1,0 +1,60 @@
+# 英文 AI 高频词/句式黑名单，deai_lint.py 读取
+# 格式：严重度<TAB>正则（不区分大小写）<TAB>建议
+# 严重度：H=必须改，M=控制密度，L=提示
+H	\bdelv(e|es|ed|ing)\b	写具体做了什么：examine / analyze / study，或直接给结果
+H	\btapestry\b	删除比喻
+H	\btestament to\b	改为给出证据本身
+H	\bunderscor(e|es|ed|ing)\b	改为陈述数据：“X lowers ... by ...”
+H	\bshowcas(e|es|ed|ing)\b	show / report / demonstrate（带证据）
+H	\bpivotal\b	删除，或用 key 并说明为什么
+H	\bintricate\b	complex，或描述具体复杂在哪
+H	\bmultifaceted\b	删除，列出具体方面
+H	\brealm\b	field / area，或删除
+H	\bembark(s|ed|ing)? on\b	begin / 删除
+H	\bunleash(es|ed|ing)?\b	删除比喻
+H	\bunlock(s|ed|ing)? (the )?(potential|power)\b	删除比喻
+H	\bgame[- ]chang(er|ing)\b	删除
+H	\bgroundbreaking\b	删除，让结果说话
+H	\brevolutioni[sz](e|es|ed|ing)\b	删除
+H	\bparadigm shift\b	删除
+H	\bseamless(ly)?\b	描述具体如何集成
+H	\bmeticulous(ly)?\b	删除
+H	\bparamount\b	important，或说明原因
+H	\bin today'?s (fast-paced|rapidly evolving|digital|modern)\b	删除开场套话
+H	\bever[- ]evolving\b	删除
+H	\bit is (worth|important to) not(e|ing) that\b	删除，直接陈述
+H	\bplays? an? (crucial|pivotal|vital|key|essential) role\b	说明具体作用与证据
+H	\bnavigat(e|es|ing) the (complexities|landscape)\b	删除比喻
+H	\b(rich|vibrant|dynamic) landscape\b	删除
+H	\bthe landscape of\b	删除比喻，直接写领域名
+H	\bpaving the way (for|to)\b	删除段尾展望式金句
+H	\bopens? (up )?(new|exciting) avenues\b	删除
+H	\bshed(s|ding)? (new )?light on\b	explain / reveal（带证据）
+H	\ba (testament|beacon|cornerstone)\b	删除比喻
+H	\bnot only\b[^.]{0,80}\bbut also\b	除非确有对照，改为直接陈述
+M	^\s*(Moreover|Furthermore|Additionally|In addition),	多数可删；不要连续段首使用
+M	\bnotably\b	删除或给出原因
+M	\bcrucial(ly)?\b	说明为什么关键
+M	\bleverag(e|es|ed|ing)\b	use
+M	\butiliz(e|es|ed|ing|ation)\b	use
+M	\brobust(ness)?\b	只在有鲁棒性实验时使用
+M	\bcomprehensive(ly)?\b	只在确实全面时使用，否则删除
+M	\bnovel\b	全文 ≤ 2 次
+M	\bsignificant(ly)?\b	只在做过显著性检验或给出数值时使用
+M	\bremarkabl(e|y)\b	删除，给数值
+M	\bstate-of-the-art\b	给出具体比较对象与数值
+M	\bfoster(s|ed|ing)?\b	删除或换具体动词
+M	\benhanc(e|es|ed|ing)\b	improve，并给出幅度
+M	\bholistic(ally)?\b	删除
+M	\bin conclusion\b	结论节标题已足够，删除
+M	\boverall,	多数可删
+M	\bcomplex(ities)? and nuanced\b	删除
+M	\bnuanced\b	删除或具体化
+M	\bsynerg(y|ies|istic)\b	描述具体交互
+M	\bkey insight\b	全文 ≤ 1 次
+L	—	英文破折号：每页 ≤ 2 处
+L	\bvarious\b	列出具体对象
+L	\b(a|the) (wide|broad) range of\b	给出范围
+L	\bin (the )?(field|domain) of\b	多数可删
+L	\bin order to\b	to
+L	\bdue to the fact that\b	because

@@ -1,0 +1,376 @@
+{
+  "_comment": "期刊/会议 → 官方 LaTeX 模板来源。urls 按顺序尝试，{year} 从今年起向前尝试 3 年（及明年）。in_texlive=true 表示文档类为 TeX Live/Overleaf 自带，无需把 cls 放进工程。",
+  "venues": {
+    "ieee-journal": {
+      "name": "IEEE Transactions / Journals / Letters",
+      "aliases": [
+        "ieee transactions",
+        "ieee trans",
+        "ieee journal",
+        "ieee letters",
+        "tmm",
+        "transactions on multimedia",
+        "tip",
+        "transactions on image processing",
+        "tpami",
+        "pattern analysis and machine intelligence",
+        "tcsvt",
+        "circuits and systems for video technology",
+        "tnnls",
+        "tifs",
+        "tgrs",
+        "tvcg",
+        "tkde",
+        "tcyb",
+        "tits",
+        "tmi",
+        "spl",
+        "signal processing letters",
+        "ieee access",
+        "jstsp",
+        "tsp",
+        "tcsvt",
+        "tbc",
+        "tomm-ieee"
+      ],
+      "urls": [
+        "https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip"
+      ],
+      "official_page": "https://template-selector.ieee.org/",
+      "main_hint": [
+        "bare_jrnl.tex",
+        "bare_jrnl_compsoc.tex"
+      ],
+      "documentclass": "\\documentclass[journal]{IEEEtran}",
+      "bst": "IEEEtran",
+      "engine": "pdflatex",
+      "in_texlive": true,
+      "notes": "Computer Society 期刊（TPAMI、TVCG、TKDE 等）用 bare_jrnl_compsoc.tex 与 [10pt,journal,compsoc]。"
+    },
+    "ieee-conference": {
+      "name": "IEEE Conferences (ICME, ICIP, IJCNN, ...)",
+      "aliases": [
+        "ieee conference",
+        "icme",
+        "icip",
+        "ijcnn",
+        "iros",
+        "icra",
+        "globecom",
+        "icc",
+        "vcip",
+        "icassp"
+      ],
+      "urls": [
+        "https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip"
+      ],
+      "official_page": "https://www.ieee.org/conferences/publishing/templates.html",
+      "main_hint": [
+        "bare_conf.tex"
+      ],
+      "documentclass": "\\documentclass[conference]{IEEEtran}",
+      "bst": "IEEEtran",
+      "engine": "pdflatex",
+      "in_texlive": true,
+      "notes": "ICASSP/ICIP 等信号处理会议常发布自有 spconf.sty kit，需在会议官网核对后用 --url 获取。"
+    },
+    "cvpr": {
+      "name": "CVPR / ICCV / WACV (CVF author kit)",
+      "aliases": [
+        "cvpr",
+        "iccv",
+        "wacv",
+        "computer vision and pattern recognition",
+        "cvf"
+      ],
+      "urls": [
+        "https://github.com/cvpr-org/author-kit/archive/refs/heads/main.zip"
+      ],
+      "official_page": "https://github.com/cvpr-org/author-kit",
+      "main_hint": [
+        "main.tex"
+      ],
+      "documentclass": "\\documentclass[10pt,twocolumn,letterpaper]{article} + \\usepackage[review]{cvpr}",
+      "bst": "ieeenat_fullname",
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "notes": "投稿用 [review] 选项并填写 \\paperID；ICCV/WACV 以当年会议官网 kit 为准。"
+    },
+    "neurips": {
+      "name": "NeurIPS",
+      "aliases": [
+        "neurips",
+        "nips",
+        "neural information processing systems"
+      ],
+      "urls": [
+        "https://media.neurips.cc/Conferences/NeurIPS{year}/Styles.zip"
+      ],
+      "official_page": "https://neurips.cc/Conferences/{year}/CallForPapers",
+      "main_hint": [
+        "neurips_{year}.tex"
+      ],
+      "documentclass": "\\documentclass{article} + \\usepackage{neurips_{year}}",
+      "bst": "plainnat",
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "notes": "需附 Paper Checklist；当年 Styles.zip 未发布时会回退到上一年，须提示用户届时替换。"
+    },
+    "icml": {
+      "name": "ICML",
+      "aliases": [
+        "icml",
+        "international conference on machine learning"
+      ],
+      "urls": [
+        "https://media.icml.cc/Conferences/ICML{year}/Styles/icml{year}.zip"
+      ],
+      "official_page": "https://icml.cc/Conferences/{year}/AuthorInstructions",
+      "main_hint": [
+        "example_paper.tex"
+      ],
+      "documentclass": "\\documentclass{article} + \\usepackage{icml{year}}",
+      "bst": "icml{year}",
+      "engine": "pdflatex",
+      "in_texlive": false
+    },
+    "iclr": {
+      "name": "ICLR",
+      "aliases": [
+        "iclr",
+        "learning representations"
+      ],
+      "urls": [
+        "https://github.com/ICLR/Master-Template/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/ICLR/Master-Template",
+      "main_hint": [
+        "iclr{year}_conference.tex"
+      ],
+      "subdir_pattern": "iclr(\\d{4})",
+      "documentclass": "\\documentclass{article} + \\usepackage{iclr{year}_conference}",
+      "bst": "iclr{year}_conference",
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "notes": "仓库按年份分目录，脚本自动选最新年份目录。"
+    },
+    "acl": {
+      "name": "ACL / EMNLP / NAACL / EACL (ARR)",
+      "aliases": [
+        "acl",
+        "emnlp",
+        "naacl",
+        "eacl",
+        "aacl",
+        "coling",
+        "arr",
+        "acl rolling review"
+      ],
+      "urls": [
+        "https://github.com/acl-org/acl-style-files/archive/refs/heads/master.zip"
+      ],
+      "official_page": "https://github.com/acl-org/acl-style-files",
+      "main_hint": [
+        "acl_latex.tex"
+      ],
+      "documentclass": "\\documentclass[11pt]{article} + \\usepackage[review]{acl}",
+      "bst": "acl_natbib",
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "notes": "Limitations 节必需。"
+    },
+    "acm": {
+      "name": "ACM (MM, KDD, CHI, WWW, SIGIR, TOMM, CSUR ...)",
+      "aliases": [
+        "acm",
+        "acm mm",
+        "acmmm",
+        "acm multimedia",
+        "kdd",
+        "chi",
+        "www",
+        "the web conference",
+        "sigir",
+        "cikm",
+        "wsdm",
+        "siggraph",
+        "tomm",
+        "tog",
+        "csur",
+        "uist",
+        "mobicom"
+      ],
+      "urls": [
+        "https://mirrors.ctan.org/macros/latex/contrib/acmart.zip"
+      ],
+      "official_page": "https://www.acm.org/publications/proceedings-template",
+      "main_hint": [
+        "sample-sigconf.tex",
+        "sample-acmsmall.tex"
+      ],
+      "documentclass": "\\documentclass[sigconf,anonymous,review]{acmart}",
+      "bst": "ACM-Reference-Format",
+      "engine": "pdflatex",
+      "in_texlive": true,
+      "notes": "CTAN 包只有 .dtx/.ins；acmart.cls 与 bst 在 Overleaf TeX Live 中自带，不需拷贝。示例 tex 需从 samples 生成或直接参考 official_page 的 Overleaf 官方模板。"
+    },
+    "elsevier": {
+      "name": "Elsevier journals (Pattern Recognition, Neurocomputing, Information Fusion, KBS, ESWA, Signal Processing ...)",
+      "aliases": [
+        "elsevier",
+        "pattern recognition",
+        "neurocomputing",
+        "information fusion",
+        "knowledge-based systems",
+        "kbs",
+        "expert systems with applications",
+        "eswa",
+        "signal processing",
+        "image and vision computing",
+        "neural networks",
+        "information sciences",
+        "computer vision and image understanding",
+        "cviu",
+        "displays",
+        "journal of visual communication"
+      ],
+      "urls": [
+        "https://mirrors.ctan.org/macros/latex/contrib/elsarticle.zip"
+      ],
+      "official_page": "https://www.elsevier.com/researcher/author/policies-and-guidelines/latex-instructions",
+      "main_hint": [
+        "elsarticle-template-num.tex",
+        "elsarticle-template-harv.tex"
+      ],
+      "documentclass": "\\documentclass[preprint,12pt]{elsarticle}",
+      "bst": "elsarticle-num",
+      "engine": "pdflatex",
+      "in_texlive": true,
+      "notes": "elsarticle.cls 为 TeX Live 自带；需准备 Highlights。"
+    },
+    "springer-lncs": {
+      "name": "Springer LNCS proceedings (ECCV, MICCAI, ...)",
+      "aliases": [
+        "lncs",
+        "eccv",
+        "miccai",
+        "accv",
+        "icann",
+        "springer lncs",
+        "lecture notes in computer science"
+      ],
+      "urls": [
+        "https://mirrors.ctan.org/macros/latex/contrib/llncs.zip"
+      ],
+      "official_page": "https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines",
+      "main_hint": [
+        "samplepaper.tex"
+      ],
+      "documentclass": "\\documentclass[runningheads]{llncs}",
+      "bst": "splncs04",
+      "engine": "pdflatex",
+      "in_texlive": true,
+      "notes": "ECCV、MICCAI 发布带行号/匿名设置的自有 kit，应先在会议官网查找并用 --url 获取。"
+    },
+    "springer-nature": {
+      "name": "Springer Nature journals / Nature portfolio",
+      "aliases": [
+        "nature",
+        "nature communications",
+        "scientific reports",
+        "springer nature",
+        "nature machine intelligence",
+        "nature methods",
+        "springer journal",
+        "ijcv",
+        "international journal of computer vision",
+        "machine vision and applications",
+        "multimedia tools and applications",
+        "the visual computer",
+        "neural computing and applications"
+      ],
+      "urls": [],
+      "official_page": "https://www.springernature.com/gp/authors/campaigns/latex-author-support",
+      "main_hint": [
+        "sn-article.tex"
+      ],
+      "documentclass": "\\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}",
+      "bst": "sn-mathphys-num",
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "search_required": true,
+      "notes": "官方 zip 链接常变：用 WebSearch 在 official_page 或 Overleaf 官方模板页获取 zip 后用 --url。Nature 主刊不强制模板，按 formatting guide 组织结构。"
+    },
+    "aaai": {
+      "name": "AAAI",
+      "aliases": [
+        "aaai"
+      ],
+      "urls": [
+        "https://aaai.org/authorkit{yy}/"
+      ],
+      "official_page": "https://aaai.org/conference/aaai/",
+      "main_hint": [
+        "AnonymousSubmission{year}.tex",
+        "main.tex"
+      ],
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "notes": "aaai.org 会对非浏览器 UA 返回 403；脚本已用浏览器 UA。若仍失败，在官网找到 AuthorKitXX.zip 直链后用 --url。正文 7 页（不含参考文献），需附 Reproducibility Checklist。",
+      "documentclass": "\\documentclass[letterpaper]{article} + \\usepackage[submission]{aaai{year}}",
+      "bst": "aaai{year}"
+    },
+    "ijcai": {
+      "name": "IJCAI",
+      "aliases": [
+        "ijcai"
+      ],
+      "urls": [],
+      "official_page": "https://www.ijcai.org/",
+      "main_hint": [
+        "ijcai{year2}.tex"
+      ],
+      "engine": "pdflatex",
+      "in_texlive": false,
+      "search_required": true,
+      "notes": "Formatting kit 在当年会议官网，用 WebSearch 查找后用 --url。"
+    },
+    "chinese-journal": {
+      "name": "中文期刊（计算机学报、软件学报、自动化学报、中国科学等）",
+      "aliases": [
+        "计算机学报",
+        "软件学报",
+        "自动化学报",
+        "中国科学",
+        "电子学报",
+        "计算机研究与发展",
+        "中国图象图形学报",
+        "计算机辅助设计与图形学学报",
+        "通信学报",
+        "电子与信息学报",
+        "中文",
+        "chinese journal"
+      ],
+      "urls": [],
+      "official_page": "",
+      "fallback_asset": "generic_ctex.tex",
+      "engine": "xelatex",
+      "in_texlive": true,
+      "search_required": true,
+      "notes": "先在期刊官网“下载中心/投稿指南”查找 LaTeX 模板；没有则用 assets/generic_ctex.tex。"
+    },
+    "generic": {
+      "name": "通用 article（无官方模板时兜底）",
+      "aliases": [
+        "generic",
+        "arxiv",
+        "preprint",
+        "article"
+      ],
+      "urls": [],
+      "fallback_asset": "generic_article.tex",
+      "engine": "pdflatex",
+      "in_texlive": true
+    }
+  }
+}

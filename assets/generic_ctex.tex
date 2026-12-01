@@ -1,0 +1,50 @@
+% 中文论文骨架（ctexart + XeLaTeX）：仅在目标中文期刊无官方 LaTeX 模板时使用
+% 工程根目录需放 latexmkrc（assets/latexmkrc.xelatex），并在 Overleaf Menu 中选 XeLaTeX
+\documentclass[UTF8,zihao=5,a4paper]{ctexart}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{gbt7714}            % GB/T 7714-2015 参考文献格式（TeX Live 自带）
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\input{macros}
+
+\ctexset{
+  section/format = \zihao{4}\heiti\raggedright,
+  subsection/format = \zihao{5}\heiti\raggedright,
+}
+
+\title{\heiti 论文题目}
+\author{作者一\textsuperscript{1}，作者二\textsuperscript{2}\\
+  {\small 1.\ 单位一，城市\ 邮编；2.\ 单位二，城市\ 邮编}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent{\heiti 摘\quad 要：}\input{sections/00_abstract_zh}
+
+\noindent{\heiti 关键词：}关键词一；关键词二；关键词三
+
+\noindent{\heiti 中图分类号：}TP391
+
+\begin{center}
+  {\large\bfseries English Title}
+\end{center}
+\noindent\textbf{Abstract:} \input{sections/00_abstract_en}
+
+\noindent\textbf{Key words:} keyword one; keyword two; keyword three
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_conclusion}
+
+\bibliographystyle{gbt7714-numerical}
+\bibliography{refs}
+\end{document}

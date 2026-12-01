@@ -1,0 +1,6 @@
+# 放在 Overleaf 工程根目录，文件名为 latexmkrc（无扩展名）。
+# 让 latexmk 用 XeLaTeX 生成 PDF；即使 Overleaf 以 -pdf 调用，也会执行 xelatex。
+$pdf_mode = 5;
+$pdflatex = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+$xelatex  = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+$bibtex_use = 2;

@@ -1,0 +1,11 @@
+# 必需（脚本核心功能）
+Pillow
+pdfplumber
+pypdf
+requests
+# 可选（提升解析质量；缺失时脚本自动降级为内置 zip/XML 解析）
+python-pptx
+python-docx
+openpyxl
+matplotlib
+cairosvg

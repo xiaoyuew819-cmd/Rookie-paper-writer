@@ -1,0 +1,29 @@
+# 论文插图样式：矢量输出、无衬线小字号、细线条；按单栏 3.5 in 宽设计
+figure.figsize : 3.5, 2.4
+figure.dpi : 150
+savefig.dpi : 600
+savefig.format : pdf
+savefig.bbox : tight
+savefig.pad_inches : 0.02
+pdf.fonttype : 42
+ps.fonttype : 42
+font.family : sans-serif
+font.sans-serif : DejaVu Sans, Arial, Helvetica
+font.size : 8
+axes.labelsize : 8
+axes.titlesize : 8
+xtick.labelsize : 7
+ytick.labelsize : 7
+legend.fontsize : 7
+legend.frameon : False
+axes.linewidth : 0.6
+axes.spines.top : False
+axes.spines.right : False
+axes.grid : True
+grid.linewidth : 0.4
+grid.alpha : 0.35
+lines.linewidth : 1.2
+lines.markersize : 3.5
+xtick.major.width : 0.6
+ytick.major.width : 0.6
+axes.prop_cycle : cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7', 'E69F00', '56B4E9', 'F0E442', '000000'])
