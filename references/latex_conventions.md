@@ -66,7 +66,9 @@
 ```
 
 - `\label` 必须在 `\caption` 之后，否则编号指向章节。
-- 位置参数用 `[t]` 或 `[!t]`；双栏模板里 `figure*` 只能 `[t]`/`[p]`。不要用 `[H]`（多数期刊不允许，且会造成大片空白）。
+- 位置参数用 `[t]` 或 `[!t]`；双栏模板里 `figure*` 只能 `[t]`/`[p]`。不要用 `[H]`（多数期刊不允许，且会造成大片空白）。学位论文用 `[htbp]`：`[H]` 放不下时整张推到下一页，上一页底部留出大块空白。
+- **图表要紧凑**：图与正文、图与图题之间不留大段空白。学位论文模板默认间距偏松时，拷入 `assets/thesis/compact-floats.tex` 并在导言区 `\input`（收紧 `\intextsep`/`\textfloatsep`/`\floatsep`、题注间距和表格行高）。图片宽度按内容定，不要一律 `\textwidth`：白边多、高宽比接近 1:1 或内容稀疏的图用 0.75–0.9`\textwidth`，单张照片 0.3–0.5`\linewidth`。宽表的表头写成两行（`\shortstack{进水F\\(mg/L)}`），不要让 `p{}` 列把表头挤断成单字一行。学位论文用 `[htbp]`：`[H]` 放不下时整张推到下一页，上一页底部留出大块空白。
+- **图表要紧凑**：图与正文、图与图题之间不留大段空白。学位论文模板默认间距偏松时，拷入 `assets/thesis/compact-floats.tex` 并在导言区 `\input`（收紧 `\intextsep`/`\textfloatsep`/`\floatsep`、题注间距和表格行高）。图片本身白边多、高宽比接近 1:1 或内容稀疏时缩小宽度（0.75–0.9`\textwidth`），不要一律 `\textwidth`；单张照片 0.3–0.5`\linewidth`。宽表的表头写成两行（`\shortstack{进水F\\(mg/L)}`），不要让 `p{}` 列把表头挤断成单字一行。
 - 子图用 `subcaption`（模板未禁止时）：`\begin{subfigure}{0.48\linewidth}...\end{subfigure}`，label 形如 `fig:abl_a`。
 - `\includegraphics` 不写扩展名，让引擎按 `.pdf/.png/.jpg` 顺序找；但同名不同扩展名的文件只保留一个。
 - 图中字体不小于正文 footnotesize（约 8pt）；颜色要在灰度打印下可分辨；坐标轴带单位。

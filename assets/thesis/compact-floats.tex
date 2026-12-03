@@ -1,0 +1,22 @@
+%% 紧凑图表间距：放在导言区、文档类与模板宏包之后 \input{compact-floats}。
+%% 学位论文模板（如 XAUATthesis）默认的图表上下间距偏松，连续多张图时满页留白。
+%% 本文件只收紧间距，不改字号与行距；学校指南对图表间距另有规定时以指南为准。
+%% 需要 caption 宏包（模板通常已加载）；用了 bicaption 时中英题注之间也会收紧。
+
+\usepackage{etoolbox}
+\makeatletter
+% 版心中间的图表与上下正文
+\setlength{\intextsep}{6pt \@plus 2pt \@minus 2pt}
+% 页顶/页底的图表与正文
+\setlength{\textfloatsep}{8pt \@plus 2pt \@minus 2pt}
+% 相邻两个浮动体之间
+\setlength{\floatsep}{6pt \@plus 2pt \@minus 2pt}
+
+% 图片与图题、表题与表格
+\captionsetup[figure]{aboveskip=3pt,belowskip=0pt}
+\captionsetup[table]{aboveskip=0pt,belowskip=4pt}
+\@ifpackageloaded{bicaption}{\captionsetup[bi-second]{skip=0pt}}{}
+\makeatother
+
+% 表格行高（模板常设 1.3，这里收到 1.15）
+\AtBeginEnvironment{tabular}{\renewcommand\arraystretch{1.15}}

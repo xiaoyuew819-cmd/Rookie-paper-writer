@@ -47,6 +47,7 @@ rookie-paper-writer/
 └── assets/
     ├── templates.json            # 期刊/会议/高校学位论文 → 官方模板来源注册表
     ├── thesis/draft-macros.tex   # 学位论文占位三件套 \todo / \tbd / \figph
+    ├── thesis/compact-floats.tex # 收紧图表与正文、题注之间的间距（学位论文模板默认偏松时用）
     ├── generic_article.tex       # 注册表外期刊的兜底骨架（英文）
     ├── generic_ctex.tex          # 中文论文兜底骨架（ctexart + XeLaTeX）
     ├── latexmkrc.xelatex         # 让 Overleaf 用 XeLaTeX 编译的配置
@@ -142,6 +143,11 @@ python3 -I $SKILL/scripts/prepare_figures.py inventory "<资料夹>" "<build>/ma
   ]
   ```
   `width`: `single`（单栏，约 3.5 in）或 `double`（通栏，约 7.16 in），用于 DPI 检查。
+- **不要照搬原图，先裁切**：
+  ```bash
+  python3 -I $SKILL/scripts/prepare_figures.py suggest-crop "<build>/figures_work/figure_map.json"
+  ```
+  脚本检测纯色底图表的白边，给出 `crop` 建议，写到 `figure_map.suggested.json`（原映射表不动）。照片（带相机 EXIF 或颜色丰富的 JPEG）不会自动裁，会提示人工取景：用 Read 看原图，手动写 `crop`，裁掉桌面、手、标签纸、暗角、杂物等与主体无关的部分，让主体居中并取合适的宽高比（如 4:3、1:1）。组图中只用到某几个分图时，只裁出用到的部分；从论文截出的图要裁掉原图自带的图号和标题。确认后把建议文件作为映射表运行 convert。
 - 执行转换：
   ```bash
   python3 -I $SKILL/scripts/prepare_figures.py convert "<build>/figures_work/figure_map.json" --out "<build>/overleaf/figures"
@@ -304,6 +310,8 @@ python3 -I $SKILL/scripts/package_overleaf.py "<build>/overleaf" --out "<build>/
 **图表与公式**
 - [ ] `figures_manifest.json` 中无 `lossy`（或已在交付报告说明原因）；正文的 `\includegraphics` 与 manifest 写法一致
 - [ ] 图片按目标栏宽 ≥ 300 DPI，或为矢量；文件名规范；无截图水印、无 PPT 残留边框
+- [ ] 原图已裁切（`suggest-crop` 去白边，照片人工取景），没有照搬素材文件夹里的原始照片
+- [ ] 图表紧凑：图宽按内容定（不一律 `\textwidth`），图表与正文之间无大段空白；学位论文模板间距偏松时已加 `compact-floats.tex`
 - [ ] 三线表（`\toprule/\midrule/\bottomrule`），无竖线；单位在表头；最佳结果标注方式一致
 - [ ] 图题/表题位置符合期刊；`\label` 在 `\caption` 之后
 - [ ] 公式编号连续；所有变量首次出现即定义；符号经 `macros.tex` 统一

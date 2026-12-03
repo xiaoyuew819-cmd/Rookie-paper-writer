@@ -499,6 +499,40 @@ def t_refs(tmp):
     assert "NOT_FOUND     fake2023" in r.stdout, r.stdout
 
 
+@case("学位论文：bicaption 视为题注；clean_fields 去掉 month；compact-floats 存在")
+def t_thesis_layout(tmp):
+    p = tmp / "thesis"
+    write_thesis(p)
+    ch = p / "content" / "chapter3.tex"
+    ch.write_text(ch.read_text(encoding="utf-8").replace("\\caption{结果}\\label{fig:results}",
+                  "\\bicaption{结果}{Results}\\label{fig:results}"), encoding="utf-8")
+    out = run("check_project.py", p, check=0).stdout
+    assert "label 在 \\caption 之前" not in out, out[:800]
+    sys.path.insert(0, str(SCRIPTS))
+    import ref_tool as r
+    assert "month" not in r.clean_fields({"title": "T", "month": "Sept"})
+    cf = (ROOT / "assets" / "thesis" / "compact-floats.tex").read_text(encoding="utf-8")
+    assert "\\intextsep" in cf and "\\textfloatsep" in cf
+
+
+@case("prepare_figures suggest-crop：图表裁白边，照片提示人工取景")
+def t_suggest_crop(tmp):
+    chart = Image.new("RGB", (400, 300), "white")
+    chart.paste(noise(200, 150, seed=3), (100, 80))
+    chart.save(tmp / "chart.png")
+    photo = noise(320, 240, seed=4)
+    photo.save(tmp / "photo.jpg", quality=95)
+    m = tmp / "figure_map.json"
+    m.write_text(json.dumps([{"src": str(tmp / "chart.png"), "name": "fig01_chart"},
+                             {"src": str(tmp / "photo.jpg"), "name": "fig02_photo"}]), encoding="utf-8")
+    out = run("prepare_figures.py", "suggest-crop", m, "--pad", "0", check=0).stdout
+    s = json.loads((tmp / "figure_map.suggested.json").read_text(encoding="utf-8"))
+    assert s[0]["crop"] == [100, 80, 300, 230], s[0]
+    assert "crop" not in s[1] and "_crop_note" in s[1], s[1]
+    assert "[照片]" in out
+    assert "crop" not in json.loads(m.read_text(encoding="utf-8"))[0], "原映射表被改动"
+
+
 @case("fetch_template（联网）：下载 IEEEtran 与 AAAI 模板")
 def t_fetch(tmp):
     for v in ("IEEE TMM", "AAAI"):
@@ -514,7 +548,7 @@ def main():
     a = ap.parse_args()
     offline = [t_extract, t_pdf_jpeg, t_convert, t_no_trim, t_inventory, t_check_broken, t_check_good, t_check_cjk, t_deai, t_package, t_resolve,
                t_reftool_offline, t_check_regress, t_guard_inline, t_extract_regress,
-               t_thesis_check, t_thesis_tools, t_thesis_resolve]
+               t_thesis_check, t_thesis_tools, t_thesis_resolve, t_thesis_layout, t_suggest_crop]
     online = [t_refs, t_fetch] if a.network else []
     print(f"rookie-paper-writer selftest（Python {sys.version.split()[0]}）")
     for t in offline + online:

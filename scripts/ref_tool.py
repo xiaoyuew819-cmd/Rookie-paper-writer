@@ -426,7 +426,8 @@ def cmd_show(a):
 
 
 def clean_fields(f):
-    drop = {"abstract", "file", "keywords", "keyword", "note", "copyright", "issn", "isbn", "language", "langid", "urldate", "eprinttype", "mendeley-groups", "shorttitle"}
+    drop = {"abstract", "file", "keywords", "keyword", "note", "copyright", "issn", "isbn", "language", "langid", "urldate", "eprinttype", "mendeley-groups", "shorttitle",
+            "month"}  # Crossref 的 month 是 Mar/Sept 等文字，biber 报 legacy month field；GB/T 7714 与多数期刊样式也不用
     f = {k.lower(): unicodedata.normalize("NFC", v) for k, v in f.items() if k.lower() not in drop}  # NFC：pdfLaTeX 不支持组合附加符
     for k, v in list(f.items()):
         if k in ("url", "doi", "eprint"):

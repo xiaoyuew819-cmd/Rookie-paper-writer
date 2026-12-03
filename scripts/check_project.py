@@ -318,7 +318,10 @@ def run_checks(root, engine="auto", anonymous=False):
                     cite_pos.setdefault("ref:" + k.strip(), f"{rel(f)}:{line_of(u, mm.start())}")
         for env in re.finditer(r"\\begin\{(figure|table|figure\*|table\*|subfigure)\}(.*?)\\end\{\1\}", u, re.S):
             body = env.group(2)
-            cap = body.find("\\caption")
+            cap = -1
+            mc = re.search(r"\\(?:bi)?caption\b", body)  # bicaption（中英双语题注，学位论文模板常用）也算题注
+            if mc:
+                cap = mc.start()
             lab = body.find("\\label")
             if lab != -1 and (cap == -1 or lab < cap):
                 R.add("ERROR", f"{rel(f)}:{line_of(u, env.start())}", f"{env.group(1)} 中 \\label 在 \\caption 之前（或缺 caption），编号会出错")

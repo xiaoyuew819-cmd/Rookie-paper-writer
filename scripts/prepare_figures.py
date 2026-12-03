@@ -4,6 +4,8 @@ r"""插图整理：清单 + 缩略图总览 + 去重（inventory），以及按�
 用法：
     python3 -I prepare_figures.py inventory <目录或文件...> --out <build>/figures_work
     python3 -I prepare_figures.py convert <figure_map.json> --out <build>/overleaf/figures [--flatten-alpha]
+    python3 -I prepare_figures.py suggest-crop <figure_map.json>   # 自动裁白边建议；照片提示人工取景
+    python3 -I prepare_figures.py suggest-crop <figure_map.json>   # 白边自动给 crop；照片提示人工取景
 
 figure_map.json 示例：
     [{"src": "/abs/a.jpg", "name": "fig01_framework", "width": "double|single",
@@ -532,6 +534,64 @@ def cmd_convert(args):
     return 1 if errors else 0
 
 
+def content_bbox(im, thresh=12):
+    """白底/纯色底图片的内容外框（按显示方向的像素坐标）。背景色取四角众数。"""
+    from PIL import ImageChops
+    rgba = im.convert("RGBA")
+    rgb = Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba).convert("RGB")
+    w, h = rgb.size
+    corners = [rgb.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    bg = max(set(corners), key=corners.count)
+    diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, bg)).convert("L")
+    return diff.point(lambda v: 255 if v > thresh else 0).getbbox()
+
+
+def looks_like_photo(im, src):
+    """粗判照片：带相机 EXIF，或是颜色很多的 JPEG/HEIC。渐变底的示意图、PNG 图表不算照片。"""
+    try:
+        if im.getexif().get(0x010F):  # Make
+            return True
+    except Exception:
+        pass
+    if src.suffix.lower() not in (".jpg", ".jpeg", ".heic", ".heif"):
+        return False
+    colors = im.convert("RGB").resize((96, 96)).getcolors(96 * 96) or []
+    return len(colors) > 3000
+
+
+def cmd_suggest_crop(args):
+    """读 figure_map.json，为每张位图建议 crop，写到 <map>.suggested.json（原映射表不动）。"""
+    src_map = Path(args.map).expanduser().resolve()
+    entries = json.loads(src_map.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as td:
+        for e in entries:
+            src = Path(e.get("src", "")).expanduser()
+            if src.suffix.lower() not in RASTER or "crop" in e or not src.exists():
+                continue
+            im = open_raster(src, td)
+            w, h = im.size
+            if looks_like_photo(im, src):
+                e["_crop_note"] = (f"照片（{w}×{h}）：不要照搬原图。看图后手动写 crop，裁掉桌面、手、标签纸、"
+                                   "暗角等与主体无关的部分，主体居中并取合适的宽高比（如 4:3、1:1）")
+                print(f"[照片] {e.get('name')}：{e['_crop_note']}")
+                continue
+            box = content_bbox(im)
+            if not box:
+                continue
+            p = args.pad
+            x0, y0, x1, y1 = max(0, box[0] - p), max(0, box[1] - p), min(w, box[2] + p), min(h, box[3] + p)
+            cut = 1 - (x1 - x0) * (y1 - y0) / (w * h)
+            if cut >= args.min_cut:
+                e["crop"] = [x0, y0, x1, y1]
+                print(f"[裁白边] {e.get('name')}：{w}×{h} → {x1 - x0}×{y1 - y0}（去掉 {cut:.0%} 空白）")
+            else:
+                print(f"[保持] {e.get('name')}：空白仅 {cut:.0%}")
+    out = src_map.with_suffix(".suggested.json")
+    out.write_text(json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\n已写出：{out}\n人工确认（尤其是照片的 crop）后作为映射表运行 convert。")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -543,8 +603,12 @@ def main():
     b.add_argument("--out", required=True)
     b.add_argument("--no-trim", action="store_true", help="目标会议禁止 trim/clip（如 AAAI）：JPEG 裁剪改为输出像素无损的 PNG")
     b.add_argument("--flatten-alpha", action="store_true", help="把透明背景铺白（有意修改，非无损；默认保留透明）")
+    c = sub.add_parser("suggest-crop", help="检测白边给出 crop 建议；照片提示人工取景")
+    c.add_argument("map")
+    c.add_argument("--pad", type=int, default=8, help="内容外框外保留的像素")
+    c.add_argument("--min-cut", type=float, default=0.03, help="空白占比低于此值不裁")
     args = ap.parse_args()
-    sys.exit(cmd_inventory(args) if args.cmd == "inventory" else cmd_convert(args))
+    sys.exit({"inventory": cmd_inventory, "convert": cmd_convert, "suggest-crop": cmd_suggest_crop}[args.cmd](args))
 
 
 if __name__ == "__main__":
